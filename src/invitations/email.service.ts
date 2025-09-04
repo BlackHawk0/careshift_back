@@ -49,4 +49,33 @@ export class EmailService {
       `,
     });
   }
+
+  async sendTenantVerificationCode(params: {
+    to: string;
+    companyName: string;
+    code: string; // 6-digit code (plain, not stored)
+    expiresAt: Date;
+  }) {
+    const from = this.emailCfg.from;
+    const subject = `Verify your ${params.companyName} workspace`;
+    const text = [
+      `Your verification code for ${params.companyName}: ${params.code}`,
+      `It expires on ${params.expiresAt.toUTCString()}.`,
+      '',
+      'If you didn’t request this, ignore this email.',
+    ].join('\n');
+
+    await this.transporter.sendMail({
+      from,
+      to: params.to,
+      subject,
+      text,
+      html: `
+        <p>Your verification code for <b>${params.companyName}</b>:</p>
+        <p style="font-size: 22px; font-weight: 700; letter-spacing: 4px;">${params.code}</p>
+        <p>It expires on ${params.expiresAt.toUTCString()}.</p>
+        <p>If you didn’t request this, ignore this email.</p>
+      `,
+    });
+  }
 }
